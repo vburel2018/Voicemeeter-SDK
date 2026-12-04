@@ -1,5 +1,5 @@
 /******************************************************************************/
-/* Voicemeeter Remote API.                                  V.Burel©2015-2023 */
+/* Voicemeeter Remote API.                                  V.Burel©2015-2026 */
 /******************************************************************************/
 /* This Library allows communication with Voicemeeter applications            */
 /* 4 Client Applications can be connected to remote Voicemeeter.              */
@@ -9,7 +9,7 @@
 /*                  OFFICIAL LINK : WWW.VOICEMEETER.COM                       */
 /*                                                                            */
 /******************************************************************************/
-/* COPYRIGHT: Vincent Burel(c)2015-2021 All Rights Reserved                   */
+/* COPYRIGHT: Vincent Burel(c)2015-2026 All Rights Reserved                   */
 /******************************************************************************/
 /*                                                                            */
 /*  LICENSING: VoicemeeterRemote.dll usage is driven by a license agreement   */
@@ -942,7 +942,7 @@ typedef struct tagVBAN_VMRT_PACKET			//packedt ident: 0
 	unsigned long samplerate;				// main stream samplerate
 	short inputLeveldB100[34];				// pre fader input peak level in dB * 100
 	short outputLeveldB100[64];				// bus output peak level in dB * 100
-	unsigned long TransportBit;				// Transport Status
+	unsigned long TransportBit;				// Transport Status (see below)
 	unsigned long stripState[8];			// Strip Buttons Status (see MODE bits below)
 	unsigned long busState[8];				// Bus Buttons Status (see MODE bits below)
 	short stripGaindB100Layer1[8];			// Strip Gain in dB * 100 
@@ -956,9 +956,11 @@ typedef struct tagVBAN_VMRT_PACKET			//packedt ident: 0
 	short busGaindB100[8];					// Bus Gain in dB * 100 
 	char stripLabelUTF8c60[8][60];			// Strip Label
 	char busLabelUTF8c60[8][60];			// Bus Label
+	long cassetteposition_ms;				// Cassette current position in ms.
+	long cassetteduration_ms;				// Cassette current duration in ms.
 } T_VBAN_VMRT_PACKET, *PT_VBAN_VMRT_PACKET, *LPT_VBAN_VMRT_PACKET;
 
-#define expected_size_T_VBAN_VMRT_PACKET  1384 //1436 max
+#define expected_size_T_VBAN_VMRT_PACKET  1392 //1436 max
 
 #pragma pack()
 
@@ -1009,8 +1011,23 @@ typedef struct tagVBAN_VMRT_PACKET			//packedt ident: 0
 #define VMRTSTATE_MODE_POSTFX1		0x04000000
 #define VMRTSTATE_MODE_POSTFX2		0x08000000
 
-#define VMRTSTATE_MODE_SEL			0x10000000
-#define VMRTSTATE_MODE_MONITOR		0x20000000
+#define VMRTSTATE_MODE_SEL			0x10000000	// SEL Button
+#define VMRTSTATE_MODE_MONITOR		0x20000000	
+#define VMRTSTATE_MODE_VAIO			0x40000000	// VAIO Button ON
+#define VMRTSTATE_MODE_GREENLIMIT	0x80000000	// Green Limiter Activated
+
+
+// cassette transport status.
+#define VMR_K7STATUS_PLAY		0x00000001
+#define VMR_K7STATUS_REC		0x00000002
+#define VMR_K7COMMAND_REPLAY	0x00000004
+#define VMR_K7COMMAND_GOTO		0x00000008
+#define VMR_K7STATUS_WAITRECEND	0x00100000
+#define VMR_K7STATUS_WAITPLAY	0x00010000
+#define VMR_K7STATUS_REW		0x00020000
+#define VMR_K7STATUS_FF			0x00040000
+#define VMR_K7STATUS_PAUSE		0x00080000
+
 
 
 #pragma pack(1)
@@ -1023,7 +1040,7 @@ typedef struct tagVBAN_VMRT_PACKET			//packedt ident: 0
 typedef struct tagVBAN_VMPARAM_STRIP
 {
 	long mode;
-	float dblevel;			// x 100
+	float dblevel;			
 	short Audibility;		// x 100
 	short pos3D_x;			// x 100
 	short pos3D_y;			// x 100
@@ -1109,6 +1126,43 @@ typedef struct tagVBAN_VMPARAMSTRIP_PACKET		//packedt ident: 1
 
 #define expected_size_T_VBAN_VMPARAMSTRIP_PACKET ((4 * 4) + (expected_size_T_VBAN_VMPARAM_STRIP * 8)) //1436 max
 //1376
+
+/*
+#pragma pack(1)
+typedef struct tagVBAN_VMPARAM_BUSEQ
+{
+	char MEQ_eqOn[6];		// 0 or 1
+	char MEQ_eqtype[6];		// see define below
+	short MEQ_eqgain[6];	// x 100
+	short MEQ_eqq[6];		// x 100
+	float MEQ_eqfreq[6];	
+	float MEQ_eqdelay_ms;
+	short MEQ_eqtrim;		// x 100
+} T_VBAN_VMPARAM_BUSEQ, *PT_VBAN_VMPARAM_BUSEQ, *LPT_VBAN_VMPARAM_BUSEQ;
+
+#define expected_size_T_VBAN_VMPARAM_BUSEQ (((2 + (sizeof(short) *2) + sizeof(float))*6) + sizeof(float)+ sizeof(short)) // 66
+
+typedef struct tagVBAN_VMPARAM_BUS
+{
+	long bus_mode;
+	short dblevel;				// x 100	
+	short return_reverb;		// x 100
+	short return_delay;			// x 100
+	short return_fx1;			// x 100
+	short return_fx2;			// x 100
+	short dblimit;				// x 100
+	//parametric EQ first channel 
+	T_VBAN_VMPARAM_BUSEQ	MasterEQ;
+	//AUX FX
+	char fReverb;
+	char fDelay;
+	char fDelayIsC5;
+	char option;				//VM_OPTIONS_MONITORONSEL = 0x01;
+	//Recorder Options
+
+} T_VBAN_VMPARAM_BUS, *PT_VBAN_VMPARAM_BUS, *LPT_VBAN_VMPARAM_BUS;
+#pragma pack()
+*/
 
 /******************************************************************************/
 /*                               LOCAL FUNCTIONS                              */
